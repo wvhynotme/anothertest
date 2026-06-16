@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>이것 보세요, 참 맛있게 생겼지요</title>
+
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+
+<style>
+
+/* ══════════════════════════════════════
+   00. FONTS
+══════════════════════════════════════ */
+@font-face {
+    font-family: 'PyeongchangPeace';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2206-02@1.0/PyeongChangPeace-Light.woff2') format('woff2');
+    font-weight: 300;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'PyeongchangPeace';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2206-02@1.0/PyeongChangPeace-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'OngleipRyuryu';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2405-2@1.0/Ownglyph_ryurue-Rg.woff2') format('woff2');
+    font-weight: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'OngleipStudyWell';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2411-3@1.0/Ownglyph_StudyHard-Rg.woff2') format('woff2');
+    font-weight: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'MunmakchoByeolban';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2604-1@1.0/MUNMAK_BYEOLBANCHE.woff2') format('woff2');
+    font-weight: normal;
+    font-display: swap;
+}
+
+/* ══════════════════════════════════════
+   01. TOKENS
+══════════════════════════════════════ */
+:root {
+  --tea: #234C43;
+  --tea-soft: #3F6F61;
+  --tea-dark: #14332D;
+
+  --cream: #FFF6D9;
+  --cream-soft: #FFFBEA;
+  --cream-deep: #EFE3B8;
+
+  --leaf: #B8D4A8;
+  --leaf-soft: #DCEACB;
+
+  --peach: #F2B99B;
+  --honey: #D8A84E;
+  --berry: #9D6B7F;
+
+  --ink: #273632;
+  --ink-soft: #52665E;
+  --ink-dim: #7C8A7F;
+
+  --line: rgba(35, 76, 67, 0.16);
+  --line-soft: rgba(35, 76, 67, 0.08);
+  --shadow: rgba(35, 76, 67, 0.12);
+
+  --ff-h1: 'PyeongchangPeace';
+  --ff-h2: 'MunmakchoByeolban';
+  --ff-h3: 'OngleipRyuryu';
+  --ff-body: 'OngleipRyuryu';
+  --ff-ui: 'Pretendard', sans-serif;
+}
+
+/* ══════════════════════════════════════
+   02. BASE / RESET
+══════════════════════════════════════ */
+* , *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--ff-body), var(--ff-ui);
+  font-weight: 400;
+  line-height: 1.7;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* 낡은 종이 grain 오버레이 — 전체 화면 고정 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 500;
+  mix-blend-mode: multiply;
+}
+
+/* 종이 얼룩 + 빛바램 (큰 비네트) */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 8%, rgba(216,168,78,0.08), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 90% 92%, rgba(157,107,127,0.06), transparent 55%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+h1, h2, h3 { font-family: var(--ff-h2); color: var(--tea-dark); font-weight: 400; }
+
+a { color: inherit; }
+
+/* ══════════════════════════════════════
+   03. PROGRESS BAR
+══════════════════════════════════════ */
+#progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--honey), var(--peach));
+  z-index: 999;
+  width: 0%;
+  transition: width 0.08s linear;
+  box-shadow: 0 0 8px rgba(216,168,78,0.5);
+}
+
+/* ══════════════════════════════════════
+   04. LAYOUT WRAPPERS
+══════════════════════════════════════ */
+main { position: relative; z-index: 1; }
+
+.section {
+  padding: clamp(3.5rem, 7vw, 6.5rem) clamp(1.5rem, 6vw, 6rem);
+  position: relative;
+}
+
+.section.soft { background: var(--cream-soft); }
+.section.mid  { background: var(--leaf-soft); }
+.section.dark { background: var(--tea); color: var(--cream-soft); }
+.section.dark h2 { color: var(--cream); }
+.section.dark .kicker { color: var(--leaf); }
+.section.dark p { color: rgba(255,251,234,0.82); }
+.section.survey { background: var(--cream-deep); }
+
+.section-head { max-width: 720px; margin: 0 auto 2.5rem; text-align: center; }
+.section-head p { color: var(--ink-soft); font-size: 1.02rem; max-width: 620px; margin: 0 auto; }
+
+.kicker {
+  font-family: var(--ff-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--honey);
+  margin-bottom: 0.8rem;
+}
+
+.section-head h2 {
+  font-size: clamp(1.5rem, 3.4vw, 2.2rem);
+  margin-bottom: 1.1rem;
+  line-height: 1.4;
+}
+
+/* 종이 구분선 — 가위 점선 */
+.scissors-divider {
+  text-align: center;
+  font-family: var(--ff-ui);
+  font-size: 0.7rem;
+  color: var(--line);
+  letter-spacing: 0.25em;
+  padding: 0.5rem 0;
+  user-select: none;
+}
+
+/* ══════════════════════════════════════
+   05. HERO
+══════════════════════════════════════ */
+.hero {
+  min-height: 92svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, var(--leaf-soft), transparent 70%),
+    var(--cream);
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+
+/* 배경 압화 장식 — 떠다니는 잎/꽃 (CSS만으로) */
+.hero::before, .hero::after {
+  content: '❀';
+  position: absolute;
+  font-size: 3rem;
+  color: var(--peach);
+  opacity: 0.35;
+  pointer-events: none;
+}
+.hero::before { top: 10%; left: 8%; transform: rotate(-12deg); }
+.hero::after  { bottom: 12%; right: 9%; font-size: 2.4rem; color: var(--honey); transform: rotate(20deg); }
+
+.hero-inner {
+  text-align: center;
+  max-width: 640px;
+  padding: 2rem;
+  position: relative;
+  z-index: 2;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--ff-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--tea-dark);
+  background: var(--leaf-soft);
+  border: 1px solid var(--leaf);
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  margin-bottom: 1.8rem;
+  letter-spacing: 0.05em;
+}
+
+.hero h1 {
+  font-family: var(--ff-h1);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 6.5vw, 4rem);
+  line-height: 1.28;
+  color: var(--tea-dark);
+  margin-bottom: 1.6rem;
+  text-shadow: 1px 1px 0 rgba(255,255,255,0.4);
+}
+
+.hero-lead {
+  font-size: clamp(1rem, 2vw, 1.18rem);
+  color: var(--ink-soft);
+  line-height: 1.85;
+  margin-bottom: 2.6rem;
+}
+
+.cta-row {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* ══════════════════════════════════════
+   06. BUTTONS — 호버 인터랙션 강화
+══════════════════════════════════════ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--ff-ui);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  padding: 0.85rem 1.9rem;
+  border-radius: 999px;
+  background: var(--tea);
+  color: var(--cream-soft);
+  border: 1px solid var(--tea);
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(.34,1.56,.64,1), box-shadow 0.22s ease, background 0.22s ease;
+  box-shadow: 0 4px 0 var(--tea-dark);
+  position: relative;
+}
+
+.btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 0 var(--tea-dark);
+  background: var(--tea-soft);
+}
+
+.btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 0 var(--tea-dark);
+}
+
+.btn.sub {
+  background: transparent;
+  color: var(--tea-dark);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.btn.sub:hover {
+  background: var(--leaf-soft);
+  border-color: var(--leaf);
+  transform: translateY(-3px);
+  box-shadow: 0 4px 10px var(--shadow);
+}
+
+/* ══════════════════════════════════════
+   07. LOOP CARDS (details/summary) — 종이질감 + 호버
+══════════════════════════════════════ */
+.loop-stack {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.loop-card {
+  background: var(--cream-soft);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 2px 10px var(--shadow);
+  transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+  position: relative;
+}
+
+/* 종이 텍스처 살짝 */
+.loop-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.loop-card:hover {
+  box-shadow: 0 8px 24px var(--shadow);
+  border-color: var(--honey);
+  transform: translateY(-2px);
+}
+
+.loop-card summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.4rem;
+  cursor: pointer;
+  font-family: var(--ff-h3);
+  font-size: 1.05rem;
+  color: var(--tea-dark);
+  user-select: none;
+  position: relative;
+  transition: background 0.2s ease;
+}
+
+.loop-card summary::-webkit-details-marker { display: none; }
+
+.loop-card summary:hover { background: var(--leaf-soft); }
+
+.loop-no {
+  font-family: var(--ff-ui);
+  font-weight: 800;
+  font-size: 0.78rem;
+  color: var(--honey);
+  background: var(--cream-deep);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.loop-title { flex: 1; font-weight: 400; }
+
+.loop-arrow {
+  font-size: 1rem;
+  opacity: 0.6;
+  transition: transform 0.3s ease;
+}
+
+.loop-card[open] .loop-arrow { transform: rotate(90deg); }
+
+.loop-card p {
+  padding: 0 1.4rem 1.4rem 4.3rem;
+  color: var(--ink-soft);
+  font-size: 0.96rem;
+  line-height: 1.85;
+  position: relative;
+}
+
+/* ══════════════════════════════════════
+   08. INFO LIST — 도장/스탬프 느낌
+══════════════════════════════════════ */
+.info-list {
+  max-width: 680px;
+  margin: 2rem auto 0;
+  border-top: 1px dashed var(--line);
+}
+
+.info-row {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1.1rem 0.3rem;
+  border-bottom: 1px dashed var(--line);
+  transition: background 0.2s ease;
+}
+
+.info-row:hover { background: rgba(184,212,168,0.18); }
+
+.info-key {
+  flex: 0 0 110px;
+  font-family: var(--ff-ui);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--honey);
+  letter-spacing: 0.05em;
+}
+
+.info-val {
+  flex: 1;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  line-height: 1.8;
+}
+
+/* ══════════════════════════════════════
+   09. STICKY NOTE — 스티커 메모 (기울기) + 테이프
+══════════════════════════════════════ */
+.sticky-row {
+  display: flex;
+  gap: 1.3rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 780px;
+  margin: 2.5rem auto 0;
+}
+
+.sticky {
+  background: var(--cream-soft);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1.3rem 1.2rem 1.5rem;
+  width: 200px;
+  position: relative;
+  box-shadow: 2px 4px 10px var(--shadow);
+  font-family: var(--ff-h3);
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+  transform: rotate(-2deg);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.sticky:nth-child(2) { transform: rotate(1.5deg); background: var(--leaf-soft); }
+.sticky:nth-child(3) { transform: rotate(-1deg); background: #FBEFE0; }
+
+.sticky:hover {
+  transform: rotate(0deg) translateY(-5px) scale(1.02);
+  box-shadow: 4px 10px 20px var(--shadow);
+  z-index: 3;
+}
+
+/* 테이프 자국 */
+.sticky .tape {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  width: 52px;
+  height: 18px;
+  background: rgba(255,255,255,0.55);
+  border: 1px solid rgba(35,76,67,0.12);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.sticky-icon { font-size: 1.5rem; display: block; margin-bottom: 0.5rem; }
+
+/* ══════════════════════════════════════
+   10. WAX SEAL — 밀랍 도장
+══════════════════════════════════════ */
+.wax-seal {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #C9793A, var(--berry) 75%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  color: var(--cream-soft);
+  box-shadow:
+    0 3px 8px rgba(0,0,0,0.25),
+    inset 0 2px 4px rgba(255,255,255,0.25),
+    inset 0 -3px 6px rgba(0,0,0,0.2);
+  position: relative;
+  margin: 0 auto 1.5rem;
+  transform: rotate(-4deg);
+  border: 2px solid rgba(157,107,127,0.4);
+}
+
+.wax-seal::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255,255,255,0.35);
+}
+
+/* ══════════════════════════════════════
+   11. HAND-DRAWN SVG MAP
+══════════════════════════════════════ */
+.map-wrap {
+  max-width: 720px;
+  margin: 2.5rem auto 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--cream-soft);
+  box-shadow: 0 4px 16px var(--shadow);
+}
+
+.map-wrap svg { width: 100%; height: auto; display: block; }
+
+.map-caption {
+  text-align: center;
+  font-family: var(--ff-h3);
+  font-size: 0.88rem;
+  color: var(--ink-dim);
+  margin-top: 1rem;
+}
+
+.map-marker-anim {
+  animation: marker-pulse 2.2s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes marker-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.ruin-glow-anim {
+  animation: ruin-breathe 3s ease-in-out infinite;
+}
+@keyframes ruin-breathe {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.55; }
+}
+
+/* ══════════════════════════════════════
+   12. SURVEY SECTION
+══════════════════════════════════════ */
+.survey-wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.counter-card {
+  background: var(--cream-soft);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 2rem 1.6rem;
+  text-align: center;
+  box-shadow: 0 4px 14px var(--shadow);
+  position: sticky;
+  top: 2rem;
+}
+
+.counter-label {
+  font-family: var(--ff-ui);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  color: var(--honey);
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+}
+
+.counter-number {
+  font-family: var(--ff-h1);
+  font-weight: 700;
+  font-size: 3.4rem;
+  color: var(--tea-dark);
+  line-height: 1;
+  margin-bottom: 0.6rem;
+}
+
+.counter-unit {
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  line-height: 1.7;
+  margin-bottom: 1.2rem;
+}
+
+.counter-card .note {
+  font-size: 0.74rem;
+  color: var(--ink-dim);
+  border-top: 1px dashed var(--line);
+  padding-top: 1rem;
+}
+
+.survey-box {
+  background: var(--cream-soft);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 2rem;
+  box-shadow: 0 4px 14px var(--shadow);
+  margin-bottom: 1.5rem;
+}
+
+.form-title { font-size: 1.3rem; margin-bottom: 0.5rem; }
+.form-desc { color: var(--ink-soft); font-size: 0.88rem; margin-bottom: 1.5rem; }
+
+.form-grid { display: flex; flex-direction: column; gap: 1.2rem; }
+
+.form-grid label {
+  display: block;
+  font-family: var(--ff-ui);
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--tea-dark);
+  margin-bottom: 0.5rem;
+}
+
+.form-grid input,
+.form-grid textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--cream);
+  padding: 0.75rem 1rem;
+  font-family: var(--ff-ui);
+  font-size: 0.92rem;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  resize: vertical;
+}
+
+.form-grid textarea { min-height: 90px; }
+
+.form-grid input:focus,
+.form-grid textarea:focus {
+  border-color: var(--honey);
+  box-shadow: 0 0 0 3px rgba(216,168,78,0.18);
+}
+
+.helper { font-size: 0.72rem; color: var(--ink-dim); margin-top: 0.4rem; }
+
+.form-message {
+  font-family: var(--ff-h3);
+  font-size: 0.88rem;
+  color: var(--tea-soft);
+  min-height: 1.4rem;
+}
+
+.records {
+  background: var(--cream-soft);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1.6rem 2rem;
+  box-shadow: 0 4px 14px var(--shadow);
+}
+
+.records-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1rem;
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 0.8rem;
+}
+
+.records-title { font-family: var(--ff-h3); font-size: 1.05rem; color: var(--tea-dark); }
+.records-sub { font-family: var(--ff-ui); font-size: 0.65rem; letter-spacing: 0.15em; color: var(--ink-dim); }
+
+.record-list { display: flex; flex-direction: column; gap: 0.9rem; max-height: 380px; overflow-y: auto; }
+
+.record {
+  padding: 0.9rem 1rem;
+  background: var(--cream);
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.record:hover { background: var(--leaf-soft); transform: translateX(2px); }
+
+.record-top { display: flex; justify-content: space-between; margin-bottom: 0.3rem; }
+.record-name { font-family: var(--ff-ui); font-weight: 700; font-size: 0.85rem; color: var(--tea-dark); }
+.record-time { font-family: var(--ff-ui); font-size: 0.68rem; color: var(--ink-dim); }
+.record-comment { font-size: 0.88rem; color: var(--ink-soft); }
+
+/* ══════════════════════════════════════
+   13. FOOTER
+══════════════════════════════════════ */
+.footer {
+  text-align: center;
+  padding: 3rem 1.5rem 3.5rem;
+  background: var(--tea-dark);
+  color: rgba(255,251,234,0.65);
+}
+.footer-title { font-family: var(--ff-h2); font-size: 1.05rem; color: var(--leaf-soft); margin-bottom: 0.5rem; }
+.footer-small { font-family: var(--ff-ui); font-size: 0.68rem; letter-spacing: 0.15em; }
+
+/* ══════════════════════════════════════
+   14. REVEAL ON SCROLL
+══════════════════════════════════════ */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.show { opacity: 1; transform: translateY(0); }
+
+/* ══════════════════════════════════════
+   15. RESPONSIVE
+══════════════════════════════════════ */
+@media (max-width: 880px) {
+  .survey-wrap { grid-template-columns: 1fr; }
+  .counter-card { position: static; }
+}
+
+@media (max-width: 600px) {
+  .sticky-row { flex-direction: column; align-items: center; }
+  .info-row { flex-direction: column; gap: 0.3rem; }
+  .info-key { flex: none; }
+  .loop-card p { padding-left: 1.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+</style>
+</head>
+
+<body>
+<div id="progress"></div>
+
+<main>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="badge">🍯 수요 조사 중!</div>
+
+      <h1>이것 보세요,<br>참 맛있게<br>생겼지요</h1>
+
+      <p class="hero-lead">
+        그래도 이제 세상을 구하러 가 볼까?<br>
+        잠깐 이것만 먹고.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn" href="#survey">세상을 구하기</a>
+        <a class="btn sub" href="#intro">옆으로 새기</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="scissors-divider">- - - - - - ✂ - - - - - -</div>
+
+  <section class="section soft reveal" id="intro">
+    <div class="section-head">
+      <div class="wax-seal">🍃</div>
+      <div class="kicker">ABOUT</div>
+      <h2>이 이야기의 시작은 이렇습니다</h2>
+      <p>
+        평화롭던 세계에서 작물과 향신료 등 요리의 재료들이 조금씩 사라지기 시작합니다.
+        사람들은 아직 굶주리지 않았지만, 모두가 압니다.
+        식탁 위의 빈자리가 점점 커지고 있다는 것을요.
+        <br><br>
+        그러던 어느 날, 봉인되어 있던 하부 유적의 입구가 열린 것을 발견합니다.
+      </p>
+    </div>
+
+    <!-- 스티커 메모 — 마을 사람들의 목소리 -->
+    <div class="sticky-row">
+      <div class="sticky">
+        <span class="tape"></span>
+        <span class="sticky-icon">🌱</span>
+        작년엔 분명 씨앗이 넉넉했는데. 올해는 어디서도 구할 수가 없어요.
+      </div>
+      <div class="sticky">
+        <span class="tape"></span>
+        <span class="sticky-icon">🫙</span>
+        향신료 선반이 비어가고 있어요. 가게를 20년 했는데 이런 건 처음이에요.
+      </div>
+      <div class="sticky">
+        <span class="tape"></span>
+        <span class="sticky-icon">📖</span>
+        할머니 요리책인데요. 재료 이름이 절반은 지금은 없는 것들이에요.
+      </div>
+    </div>
+  </section>
+
+  <section class="section mid reveal">
+    <div class="section-head">
+      <div class="kicker">PLAY LOOP</div>
+      <h2>이렇게 재미있는 게 넘쳐나는데</h2>
+    </div>
+
+    <div class="loop-stack">
+
+      <details class="loop-card" open>
+        <summary>
+          <span class="loop-no">01</span>
+          <span class="loop-title">탐험</span>
+          <span class="loop-arrow">📜↓</span>
+        </summary>
+        <p>당신은 부, 명예, 대의, 호기심 혹은 다른 자신만의 이유를 지닌 채 유적을 조사하고, 어딘가 이상해진 생물들을 정리하면서, 지도의 빈 곳을 채웁니다.</p>
+      </details>
+
+      <details class="loop-card">
+        <summary>
+          <span class="loop-no">02</span>
+          <span class="loop-title">발견</span>
+          <span class="loop-arrow">🔍↓</span>
+        </summary>
+        <p>마법, 육성, 개척, 연구, 요리, 제작, 채집, 낚시, 전투 모두 당신의 일부가 됩니다.</p>
+      </details>
+
+      <details class="loop-card">
+        <summary>
+          <span class="loop-no">03</span>
+          <span class="loop-title">연구</span>
+          <span class="loop-arrow">💭↓</span>
+        </summary>
+        <p>관찰하고 실험해서 용도와 조합법을 밝혀냅니다. 발견된 도감, 레시피, 기술, 환경에 대한 정보는 자동으로 등록되어 모두에게 공개됩니다.</p>
+      </details>
+
+      <details class="loop-card">
+        <summary>
+          <span class="loop-no">04</span>
+          <span class="loop-title">응용</span>
+          <span class="loop-arrow">🍞↓</span>
+        </summary>
+        <p>요리나 제작 과정을 통해 쓸 수 있는 형태로 바꿉니다. 재료, 씨앗, 광물, 완제품 같은 실질적 자산은 개인 소유이며 판매나 물물교환을 통해 유통됩니다.</p>
+      </details>
+
+      <details class="loop-card">
+        <summary>
+          <span class="loop-no">05</span>
+          <span class="loop-title">발전</span>
+          <span class="loop-arrow">💡↓</span>
+        </summary>
+        <p>새로운 음식과 장비, 도구가 공동체의 삶을 조금 더 나아지게 만듭니다.</p>
+      </details>
+
+      <details class="loop-card">
+        <summary>
+          <span class="loop-no">06</span>
+          <span class="loop-title">더 먼 탐험</span>
+          <span class="loop-arrow">🎒↻</span>
+        </summary>
+        <p>더 깊고 먼 곳으로 나아갑니다.<br>
+        원한다면 왜 이 땅의 풍요가 사라지는지, 유적 아래에는 무엇이 있는지 밝힐 수 있을 겁니다.</p>
+      </details>
+
+    </div>
+  </section>
+
+  <section class="section dark reveal">
+    <div class="section-head">
+      <div class="kicker">RUINS</div>
+      <h2>세상은 어떻게 구하라는 거야?</h2>
+      <p>
+        지도는 아직 그려지는 중입니다.<br><br>
+        깊이조차 알 수 없고, 불빛 없이는 한 치 앞도 분간하기 어려운 곳에서, 다소 수상한 냄새가 나는 기록들을 읽으며 나아가야 합니다.<br>
+        누군가는 길을 나서고, 누군가는 미지를 연구하며, 누군가는 그것들로 새로운 내일을 마련하는 순환의 이야기입니다.
+      </p>
+    </div>
+
+    <!-- 손그림 SVG 지도 -->
+    <div class="map-wrap">
+      <svg viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg">
+        <rect width="700" height="280" fill="#FFFBEA"/>
+
+        <!-- 숲 -->
+        <g fill="#B8D4A8" opacity="0.85">
+          <ellipse cx="510" cy="100" rx="22" ry="30"/>
+          <ellipse cx="548" cy="112" rx="18" ry="25"/>
+          <ellipse cx="582" cy="96" rx="20" ry="28"/>
+          <ellipse cx="616" cy="106" rx="17" ry="24"/>
+          <ellipse cx="650" cy="98" rx="19" ry="26"/>
+          <ellipse cx="530" cy="88" rx="15" ry="22"/>
+          <ellipse cx="568" cy="80" rx="17" ry="23"/>
+        </g>
+        <g fill="#7FA46A" opacity="0.6">
+          <rect x="506" y="125" width="4" height="16"/>
+          <rect x="545" y="130" width="4" height="14"/>
+          <rect x="580" y="118" width="4" height="15"/>
+        </g>
+
+        <!-- 길 -->
+        <path d="M 90 200 Q 200 190 320 185 Q 420 182 460 175" stroke="#D8A84E" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.55"/>
+
+        <!-- 마을 -->
+        <g fill="#F2B99B" opacity="0.9">
+          <rect x="95" y="160" width="40" height="38"/>
+          <polygon points="95,160 115,138 135,160" fill="#9D6B7F" opacity="0.85"/>
+          <rect x="150" y="165" width="35" height="32"/>
+          <polygon points="150,165 167,146 185,165" fill="#9D6B7F" opacity="0.85"/>
+          <rect x="200" y="155" width="55" height="42"/>
+          <polygon points="200,155 227,128 255,155" fill="#9D6B7F" opacity="0.85"/>
+        </g>
+
+        <!-- 강 -->
+        <path d="M 0 230 Q 100 220 200 235 Q 300 248 400 238 Q 450 233 480 240" stroke="#234C43" stroke-width="7" fill="none" opacity="0.18" stroke-linecap="round"/>
+
+        <text x="175" y="222" font-family="OngleipRyuryu, cursive" font-size="13" fill="#52665E" text-anchor="middle">우리 마을</text>
+        <text x="585" y="146" font-family="OngleipRyuryu, cursive" font-size="11" fill="#3F6F61" text-anchor="middle">남쪽 숲</text>
+
+        <!-- 유적 발광 -->
+        <circle cx="470" cy="175" r="28" fill="#9D6B7F" class="ruin-glow-anim" opacity="0.25"/>
+        <circle cx="470" cy="175" r="16" fill="#9D6B7F" class="ruin-glow-anim" opacity="0.35" style="animation-delay:1s"/>
+        <circle cx="470" cy="175" r="8" fill="#9D6B7F" class="map-marker-anim"/>
+        <circle cx="470" cy="175" r="4" fill="#273632"/>
+
+        <text x="470" y="212" font-family="OngleipRyuryu, cursive" font-size="12" fill="#273632" text-anchor="middle">✦ 유적 입구</text>
+
+        <path d="M 260 170 Q 360 168 450 173" stroke="#273632" stroke-width="1.5" fill="none" stroke-dasharray="5,4" opacity="0.35"/>
+        <polygon points="450,169 458,173 450,177" fill="#273632" opacity="0.35"/>
+
+        <g transform="translate(645, 240)">
+          <circle r="18" fill="none" stroke="#D8A84E" stroke-width="1.5" opacity="0.6"/>
+          <text x="0" y="-6" font-family="OngleipRyuryu" font-size="9" fill="#D8A84E" text-anchor="middle">N</text>
+          <line x1="0" y1="-3" x2="0" y2="-12" stroke="#9D6B7F" stroke-width="1.5"/>
+        </g>
+
+        <rect x="2" y="2" width="696" height="276" fill="none" stroke="#D8A84E" stroke-width="2" opacity="0.3"/>
+      </svg>
+    </div>
+    <p class="map-caption">지도는 탐험가들이 직접 채워 나갈 것입니다 — 아직은 빈 곳이 더 많습니다.</p>
+  </section>
+
+  <section class="section soft reveal">
+    <div class="section-head">
+      <div class="kicker">PLAN</div>
+      <h2>예상 운영 방식</h2>
+      <p>추후 조정될 수 있습니다.</p>
+    </div>
+
+    <div class="info-list">
+      <div class="info-row">
+        <div class="info-key">플랫폼</div>
+        <div class="info-val">네이버 밴드 · 웹 애플리케이션</div>
+      </div>
+      <div class="info-row">
+        <div class="info-key">기간</div>
+        <div class="info-val">8월 중 개장 예정 · 약 2주 이상 소요</div>
+      </div>
+      <div class="info-row">
+        <div class="info-key">참고 작품</div>
+        <div class="info-val">던전밥 / 스타듀밸리 / 겁스 / 붉은사막 / 장송의 프리렌 / 테라리아 / 메이드 인 어비스 / 마인크래프트 / 월드 오브 워크래프트 / 이외 많은 작품들</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section survey reveal" id="survey">
+    <div class="survey-wrap">
+
+      <aside class="counter-card">
+        <div class="counter-label">CURRENT INTEREST</div>
+        <div class="counter-number" id="interestCount">0</div>
+        <div class="counter-unit">
+          명의 탐험가가<br>
+          이 여정에 관심을 남겼습니다.
+        </div>
+        <div class="note">
+          로그인 없이 닉네임과 한마디를 남길 수 있습니다.
+        </div>
+      </aside>
+
+      <div>
+        <div class="survey-box">
+          <h2 class="form-title">참여 여부 응답</h2>
+          <p class="form-desc">결과는 실제 개장 여부와 방향을 정하는 데 참고됩니다.</p>
+
+          <div class="form-grid">
+            <div>
+              <label for="nickname">닉네임</label>
+              <input id="nickname" maxlength="18" placeholder="예: 배고픈 탐험가">
+              <div class="helper">닉네임(최대 18자)</div>
+            </div>
+
+            <div>
+              <label for="comment">한마디</label>
+              <textarea id="comment" maxlength="120" placeholder="예: 관심 있습니다."></textarea>
+              <div class="helper">최대 120자. 비워도 등록할 수 있습니다.</div>
+            </div>
+
+            <button class="btn" type="button" onclick="submitInterest()">수요 참여</button>
+            <div class="form-message" id="formMessage"></div>
+          </div>
+        </div>
+
+        <div class="records">
+          <div class="records-head">
+            <div class="records-title">참여 기록</div>
+            <div class="records-sub">LATEST RECORDS</div>
+          </div>
+          <div class="record-list" id="recordList"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-title">이것 보세요, 참 맛있게 생겼지요</div>
+  <div class="footer-small">delicious-probably</div>
+</footer>
+
+<script>
+const GAS_WEB_APP_URL = "";
+
+let records = [];
+
+const SAMPLE_RECORDS = [
+  { name: "배고픈 탐험가", comment: "관심 있습니다.", createdAt: "" }
+];
+
+window.addEventListener('DOMContentLoaded', () => {
+  initReveal();
+  initProgress();
+  loadInterest();
+});
+
+function initReveal() {
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) entry.target.classList.add('show');
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach((el) => observer.observe(el));
+}
+
+function initProgress() {
+  const progress = document.getElementById('progress');
+  if (!progress) return;
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const scrolled = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progress.style.width = scrolled + '%';
+  });
+}
+
+async function loadInterest() {
+  if (GAS_WEB_APP_URL) {
+    try {
+      const res = await fetch(GAS_WEB_APP_URL);
+      const data = await res.json();
+      records = Array.isArray(data.records) ? data.records : [];
+    } catch (e) {
+      records = getLocalRecords();
+    }
+  } else {
+    records = getLocalRecords();
+  }
+
+  if (records.length === 0) records = SAMPLE_RECORDS;
+  renderRecords();
+}
+
+function getLocalRecords() {
+  try {
+    return JSON.parse(localStorage.getItem("tasty_ruins_interest") || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveLocalRecords() {
+  const onlyUserRecords = records.filter(r => !isSample(r));
+  localStorage.setItem("tasty_ruins_interest", JSON.stringify(onlyUserRecords));
+}
+
+async function submitInterest() {
+  const nameInput = document.getElementById('nickname');
+  const commentInput = document.getElementById('comment');
+  const msg = document.getElementById('formMessage');
+
+  const name = nameInput.value.trim();
+  const comment = commentInput.value.trim();
+
+  if (!name) {
+    msg.textContent = "기록될 닉네임을 적어 주세요.";
+    nameInput.focus();
+    return;
+  }
+
+  const record = { name, comment: comment || "관심 있습니다.", createdAt: formatTime(new Date()) };
+
+  msg.textContent = "기록 중입니다.......";
+
+  if (GAS_WEB_APP_URL) {
+    try {
+      await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(record)
+      });
+    } catch (e) { console.warn(e); }
+  }
+
+  records = [record, ...records.filter(r => !isSample(r))];
+  if (!GAS_WEB_APP_URL) saveLocalRecords();
+
+  nameInput.value = "";
+  commentInput.value = "";
+  msg.textContent = "수요 조사에 참여해 주셔서 감사합니다.";
+
+  renderRecords();
+}
+
+function isSample(record) {
+  return SAMPLE_RECORDS.some(s => s.name === record.name && s.comment === record.comment);
+}
+
+function renderRecords() {
+  const count = document.getElementById('interestCount');
+  const list = document.getElementById('recordList');
+  if (!count || !list) return;
+
+  count.textContent = records.length;
+
+  list.innerHTML = records.map(record => `
+    <article class="record">
+      <div class="record-top">
+        <div class="record-name">${escapeHTML(record.name)}</div>
+        <div class="record-time">${escapeHTML(record.createdAt || "")}</div>
+      </div>
+      <div class="record-comment">“${escapeHTML(record.comment || "관심 있습니다.")}”</div>
+    </article>
+  `).join("");
+}
+
+function formatTime(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  const hh = String(date.getHours()).padStart(2, "0");
+  const mm = String(date.getMinutes()).padStart(2, "0");
+  return `${y}.${m}.${d} ${hh}:${mm}`;
+}
+
+function escapeHTML(str) {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+</script>
+</body>
+</html>
